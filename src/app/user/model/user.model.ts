@@ -45,6 +45,9 @@ const userSchema = new Schema<IUser>(
       type: Boolean,
       default: false,
     },
+    profilePicture: {
+      type: String,
+    },
   },
   {
     timestamps: true,

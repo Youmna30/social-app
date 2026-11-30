@@ -61,4 +61,40 @@ export class UserController {
       next(error);
     }
   };
+  uploadProfilePicture = async (
+    req: Request,
+    res: Response,
+    next: NextFunction,
+  ) => {
+    try {
+      const updatedUser = await this.userService.uploadProfilePicture(
+        req.file as Express.Multer.File,
+        req.user?.id,
+      );
+      res.status(200).send({
+        message: "Profile picture uploaded successfully",
+        success: true,
+        user: updatedUser,
+      });
+    } catch (error) {
+      next(error);
+    }
+  };
+  deleteProfilePicture = async (
+    req: Request,
+    res: Response,
+    next: NextFunction,
+  ) => {
+    try {
+      const updatedUser = await this.userService.deletedProfilePicture(
+        req.user?.id,
+      );
+      res.status(200).send({
+        message: "Profile picture deleted successfully",
+        success: true,
+      });
+    } catch (error) {
+      next(error);
+    }
+  };
 }

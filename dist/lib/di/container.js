@@ -18,6 +18,7 @@ const init_2 = require("../email/init");
 const comment_repository_1 = require("../../app/comment/repository/comment.repository");
 const comment_service_1 = require("../../app/comment/service/comment.service");
 const comment_controller_1 = require("../../app/comment/controller/comment.controller");
+const init_3 = require("../cloud/init");
 tsyringe_1.container.registerSingleton(tokens_1.TOKENS.UserService, user_service_1.UserService);
 tsyringe_1.container.registerSingleton(tokens_1.TOKENS.UserRepository, user_repository_1.UserRepository);
 tsyringe_1.container.registerSingleton(tokens_1.TOKENS.UserController, user_controller_1.UserController);
@@ -34,4 +35,5 @@ tsyringe_1.container.registerSingleton(tokens_1.TOKENS.CommentService, comment_s
 tsyringe_1.container.registerSingleton(tokens_1.TOKENS.CommentController, comment_controller_1.CommentController);
 tsyringe_1.container.registerInstance(tokens_1.TOKENS.CacheProvider, init_1.cacheProvider);
 tsyringe_1.container.registerInstance(tokens_1.TOKENS.MailjetProvider, init_2.mailjetProvider);
+tsyringe_1.container.registerInstance(tokens_1.TOKENS.S3CloudProvider, init_3.s3CloudProvider);
 exports.default = tsyringe_1.container;

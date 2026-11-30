@@ -20,34 +20,44 @@ const schema = zod_1.z.object({
     MAIL_NAME: zod_1.z.string(),
     GOOGLE_WEB_OAUTH_CLIENT_ID: zod_1.z.string(),
     MAILJET_API_KEY: zod_1.z.string(),
-    MAILJET_API_SECRET: zod_1.z.string()
+    MAILJET_API_SECRET: zod_1.z.string(),
+    S3_BUCKET_NAME: zod_1.z.string(),
+    S3_ACCESS_KEY: zod_1.z.string(),
+    S3_SECRET_KEY: zod_1.z.string(),
+    S3_REGION: zod_1.z.string(),
 });
 const parsed = schema.parse(process.env);
 exports.env = {
     port: Number(parsed.PORT),
     db: {
-        url: parsed.MONGODB_URL
+        url: parsed.MONGODB_URL,
     },
     redis: {
         host: parsed.REDIS_HOST,
         port: Number(parsed.REDIS_PORT),
-        password: parsed.REDIS_PASSWORD
+        password: parsed.REDIS_PASSWORD,
     },
     nodemailer: {
         user: parsed.MAIL_USER,
-        password: parsed.MAIL_PASSWORD
+        password: parsed.MAIL_PASSWORD,
     },
     jwt: {
         secretAccessKey: parsed.JWT_SECRET_ACCESS_KEY,
-        secretRefreshKey: parsed.JWT_SECRET_REFRESH_KEY
+        secretRefreshKey: parsed.JWT_SECRET_REFRESH_KEY,
     },
     google: {
-        googleWebClientId: parsed.GOOGLE_WEB_OAUTH_CLIENT_ID
+        googleWebClientId: parsed.GOOGLE_WEB_OAUTH_CLIENT_ID,
     },
     mailjet: {
         apiKey: parsed.MAILJET_API_KEY,
         apiSecret: parsed.MAILJET_API_SECRET,
         fromEmail: parsed.MAIL_USER,
-        fromName: parsed.MAIL_NAME
-    }
+        fromName: parsed.MAIL_NAME,
+    },
+    aws: {
+        region: parsed.S3_REGION,
+        bucketName: parsed.S3_BUCKET_NAME,
+        accessKey: parsed.S3_ACCESS_KEY,
+        secretKey: parsed.S3_SECRET_KEY,
+    },
 };

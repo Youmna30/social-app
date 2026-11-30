@@ -8,7 +8,7 @@ import {
 import { IUser } from "../../user/interface/user.interface";
 import { comparePassword, hashPassword } from "../utils/hash";
 import { generateOtp } from "../../../lib/utils/otp";
-import { MailProvider } from "../../../pkg/email/mail.interface";
+import { INotificationProvider } from "../../../pkg/email/notification.interface";
 import {
   blockedLogin,
   incorrectPassword,
@@ -34,7 +34,7 @@ export class AuthService {
     @inject(TOKENS.UserRepository)
     private readonly userRepository: UserRepository,
     @inject(TOKENS.MailjetProvider)
-    private readonly mailProvider: MailProvider,
+    private readonly notificationProvider: INotificationProvider,
     @inject(TOKENS.CacheProvider)
     private readonly cacheProvider: ICacheProvider,
   ) {}
@@ -49,7 +49,7 @@ export class AuthService {
       otpCode,
       300,
     );
-    await this.mailProvider.sendEmail(
+    await this.notificationProvider.sendEmail(
       userData.email,
       "Verification code",
       `Your verification code is ${otpCode}`,

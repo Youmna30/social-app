@@ -16,6 +16,7 @@ import { mailjetProvider } from "../email/init";
 import { CommentRepository } from "../../app/comment/repository/comment.repository";
 import { CommentService } from "../../app/comment/service/comment.service";
 import { CommentController } from "../../app/comment/controller/comment.controller";
+import { s3CloudProvider } from "../cloud/init";
 
 container.registerSingleton<UserService>(TOKENS.UserService, UserService);
 container.registerSingleton<UserRepository>(
@@ -65,5 +66,6 @@ container.registerSingleton<CommentController>(
 
 container.registerInstance(TOKENS.CacheProvider, cacheProvider);
 container.registerInstance(TOKENS.MailjetProvider, mailjetProvider);
+container.registerInstance(TOKENS.S3CloudProvider, s3CloudProvider);
 
 export default container;

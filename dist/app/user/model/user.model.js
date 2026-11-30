@@ -43,6 +43,9 @@ const userSchema = new mongoose_1.Schema({
         type: Boolean,
         default: false,
     },
+    profilePicture: {
+        type: String,
+    },
 }, {
     timestamps: true,
 });

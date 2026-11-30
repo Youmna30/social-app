@@ -72,6 +72,31 @@ let UserController = class UserController {
             next(error);
         }
     };
+    uploadProfilePicture = async (req, res, next) => {
+        try {
+            const updatedUser = await this.userService.uploadProfilePicture(req.file, req.user?.id);
+            res.status(200).send({
+                message: "Profile picture uploaded successfully",
+                success: true,
+                user: updatedUser,
+            });
+        }
+        catch (error) {
+            next(error);
+        }
+    };
+    deleteProfilePicture = async (req, res, next) => {
+        try {
+            const updatedUser = await this.userService.deletedProfilePicture(req.user?.id);
+            res.status(200).send({
+                message: "Profile picture deleted successfully",
+                success: true,
+            });
+        }
+        catch (error) {
+            next(error);
+        }
+    };
 };
 exports.UserController = UserController;
 exports.UserController = UserController = __decorate([

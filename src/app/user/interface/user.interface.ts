@@ -8,4 +8,5 @@ export interface IUser {
   gender?: Gender;
   isPrivate?: boolean;
   isVerified?: boolean;
+  profilePicture?: string;
 }
