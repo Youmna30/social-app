@@ -22,14 +22,17 @@ const token_1 = require("../utils/token");
 const google_auth_1 = require("../../../lib/utils/google.auth");
 const tsyringe_1 = require("tsyringe");
 const tokens_1 = require("../../../lib/di/tokens");
+const firebase_1 = require("../../../pkg/notification/firebase");
 let AuthService = class AuthService {
     userRepository;
-    mailProvider;
+    notificationProvider;
     cacheProvider;
-    constructor(userRepository, mailProvider, cacheProvider) {
+    firebaseProvider;
+    constructor(userRepository, notificationProvider, cacheProvider, firebaseProvider) {
         this.userRepository = userRepository;
-        this.mailProvider = mailProvider;
+        this.notificationProvider = notificationProvider;
         this.cacheProvider = cacheProvider;
+        this.firebaseProvider = firebaseProvider;
     }
     async register(userData) {
         const userExist = await this.userRepository.findByEmail(userData.email);
@@ -39,7 +42,7 @@ let AuthService = class AuthService {
         const createdUser = await this.userRepository.create(userData);
         const otpCode = (0, otp_1.generateOtp)();
         await this.cacheProvider.set(`register-otp:${userData.email}`, otpCode, 300);
-        await this.mailProvider.sendEmail(userData.email, "Verification code", `Your verification code is ${otpCode}`);
+        await this.notificationProvider.send(userData.email, "Verification code", `Your verification code is ${otpCode}`);
         return createdUser;
     }
     async verifyAccount(email, code) {
@@ -59,7 +62,7 @@ let AuthService = class AuthService {
         await this.cacheProvider.del(`register-otp:${email}`);
         return updatedUser;
     }
-    async login(email, password) {
+    async login(email, password, fcmToken) {
         const incorrectPasswordCache = await this.cacheProvider.get(`incorrectPasswordCacheKey:${email}`);
         if (incorrectPasswordCache === "0")
             throw errors_2.blockedLogin;
@@ -77,6 +80,10 @@ let AuthService = class AuthService {
             throw errors_2.incorrectPassword;
         }
         await this.cacheProvider.del(`incorrectPasswordCacheKey:${email}`);
+        if (fcmToken) {
+            await this.userRepository.update({ _id: user.id }, { $addToSet: { fcmTokens: fcmToken } }, {});
+            await this.firebaseProvider.send(fcmToken, "Social-app", "Helloo again");
+        }
         const accessToken = (0, token_1.generateAccessToken)({
             id: user._id,
             email: user.email,
@@ -147,5 +154,6 @@ exports.AuthService = AuthService = __decorate([
     __param(0, (0, tsyringe_1.inject)(tokens_1.TOKENS.UserRepository)),
     __param(1, (0, tsyringe_1.inject)(tokens_1.TOKENS.MailjetProvider)),
     __param(2, (0, tsyringe_1.inject)(tokens_1.TOKENS.CacheProvider)),
-    __metadata("design:paramtypes", [user_repository_1.UserRepository, Object, Object])
+    __param(3, (0, tsyringe_1.inject)(tokens_1.TOKENS.FirebaseProvider)),
+    __metadata("design:paramtypes", [user_repository_1.UserRepository, Object, Object, firebase_1.FirebaseProvider])
 ], AuthService);

@@ -12,6 +12,7 @@ exports.registerDTO = zod_1.z.object({
 exports.loginDTO = zod_1.z.object({
     email: zod_1.z.email("Email is required").toLowerCase().trim(),
     password: zod_1.z.string("Password is required").min(8).max(16).trim(),
+    fcmToken: zod_1.z.string().optional(),
 });
 exports.verifyAccountDTO = zod_1.z.object({
     email: zod_1.z.email("Email is required").toLowerCase().trim(),

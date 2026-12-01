@@ -15,11 +15,15 @@ const cookie_parser_1 = __importDefault(require("cookie-parser"));
 function createApp() {
     const app = (0, express_1.default)();
     app.use((0, cors_1.default)({
-        origin: "http://localhost:4200",
+        origin: "*",
     }));
     app.use("/uploads", express_1.default.static("uploads"));
     app.use(express_1.default.json());
     app.use((0, cookie_parser_1.default)());
+    app.post("/", (req, res, next) => {
+        console.log(req.body);
+        res.send("ok");
+    });
     // app.use( generateCorrelationId );
     app.use("/api", router_1.router);
     app.use(error_handler_1.globalErrorHandler);

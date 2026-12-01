@@ -14,7 +14,7 @@ const post_service_1 = require("../../app/post/service/post.service");
 const post_controller_1 = require("../../app/post/controller/post.controller");
 const post_repository_1 = require("../../app/post/repository/post.repository");
 const init_1 = require("../cache/init");
-const init_2 = require("../email/init");
+const init_2 = require("../notification/init");
 const comment_repository_1 = require("../../app/comment/repository/comment.repository");
 const comment_service_1 = require("../../app/comment/service/comment.service");
 const comment_controller_1 = require("../../app/comment/controller/comment.controller");
@@ -36,4 +36,5 @@ tsyringe_1.container.registerSingleton(tokens_1.TOKENS.CommentController, commen
 tsyringe_1.container.registerInstance(tokens_1.TOKENS.CacheProvider, init_1.cacheProvider);
 tsyringe_1.container.registerInstance(tokens_1.TOKENS.MailjetProvider, init_2.mailjetProvider);
 tsyringe_1.container.registerInstance(tokens_1.TOKENS.S3CloudProvider, init_3.s3CloudProvider);
+tsyringe_1.container.registerInstance(tokens_1.TOKENS.FirebaseProvider, init_2.firebaseProvider);
 exports.default = tsyringe_1.container;

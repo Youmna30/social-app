@@ -11,12 +11,16 @@ export function createApp() {
   const app = express();
   app.use(
     cors({
-      origin: "http://localhost:4200",
+      origin: "*",
     }),
   );
   app.use("/uploads", express.static("uploads"));
   app.use(express.json());
   app.use(cookieParser());
+  app.post("/", (req, res, next) => {
+    console.log(req.body);
+    res.send("ok");
+  });
 
   // app.use( generateCorrelationId );
 

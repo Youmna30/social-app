@@ -48,6 +48,9 @@ const userSchema = new Schema<IUser>(
     profilePicture: {
       type: String,
     },
+    fcmTokens: {
+      type: [String],
+    },
   },
   {
     timestamps: true,

@@ -1,5 +1,5 @@
 import { createTransport, Transporter } from "nodemailer";
-import { MailProvider } from "./mail.interface";
+import { INotificationProvider } from "./notification.interface";
 
 interface INodemailerConfig {
   user: string;
@@ -8,7 +8,7 @@ interface INodemailerConfig {
   host: string;
   port: number;
 }
-export class NodemailerProvider implements MailProvider {
+export class NodemailerProvider implements INotificationProvider {
   private client: Transporter;
   private fromEmail: string;
 
@@ -24,12 +24,12 @@ export class NodemailerProvider implements MailProvider {
     });
     this.fromEmail = config.fromEmail;
   }
-  async sendEmail(email: string, subject: string, html: string) {
+  async send(to: string, title: string, body: string) {
     await this.client.sendMail({
       from: `${this.fromEmail}`,
-      to: email,
-      subject: subject,
-      html: html,
+      to: to,
+      subject: title,
+      html: body,
     });
   }
 }

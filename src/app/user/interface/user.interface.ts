@@ -9,4 +9,5 @@ export interface IUser {
   isPrivate?: boolean;
   isVerified?: boolean;
   profilePicture?: string;
+  fcmTokens?: string[];
 }

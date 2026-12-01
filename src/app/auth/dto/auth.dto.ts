@@ -11,6 +11,7 @@ export const registerDTO = z.object({
 export const loginDTO = z.object({
   email: z.email("Email is required").toLowerCase().trim(),
   password: z.string("Password is required").min(8).max(16).trim(),
+  fcmToken: z.string().optional(),
 });
 
 export const verifyAccountDTO = z.object({

@@ -21,4 +21,5 @@ exports.TOKENS = {
     NodemailerProvider: Symbol("NodemailerProvider"),
     CacheProvider: Symbol("CacheProvider"),
     S3CloudProvider: Symbol("S3CloudProvider"),
+    FirebaseProvider: Symbol("FirebaseProvider"),
 };

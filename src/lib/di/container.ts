@@ -12,7 +12,7 @@ import { PostService } from "../../app/post/service/post.service";
 import { PostController } from "../../app/post/controller/post.controller";
 import { PostRepository } from "../../app/post/repository/post.repository";
 import { cacheProvider } from "../cache/init";
-import { mailjetProvider } from "../email/init";
+import { firebaseProvider, mailjetProvider } from "../notification/init";
 import { CommentRepository } from "../../app/comment/repository/comment.repository";
 import { CommentService } from "../../app/comment/service/comment.service";
 import { CommentController } from "../../app/comment/controller/comment.controller";
@@ -67,5 +67,6 @@ container.registerSingleton<CommentController>(
 container.registerInstance(TOKENS.CacheProvider, cacheProvider);
 container.registerInstance(TOKENS.MailjetProvider, mailjetProvider);
 container.registerInstance(TOKENS.S3CloudProvider, s3CloudProvider);
+container.registerInstance(TOKENS.FirebaseProvider, firebaseProvider);
 
 export default container;

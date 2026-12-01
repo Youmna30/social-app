@@ -40,8 +40,8 @@ export class AuthController {
   login = async (req: Request, res: Response, next: NextFunction) => {
     try {
       const data = Validator.validate(loginDTO, req.body);
-      const { email, password } = data;
-      const tokens = await this.authService.login(email, password);
+      const { email, password, fcmToken } = data;
+      const tokens = await this.authService.login(email, password, fcmToken);
       if (!tokens) {
         return res.status(200).json({
           message: "Code sent, please check your email",

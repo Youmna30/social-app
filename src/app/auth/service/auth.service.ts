@@ -8,7 +8,7 @@ import {
 import { IUser } from "../../user/interface/user.interface";
 import { comparePassword, hashPassword } from "../utils/hash";
 import { generateOtp } from "../../../lib/utils/otp";
-import { INotificationProvider } from "../../../pkg/email/notification.interface";
+import { INotificationProvider } from "../../../pkg/notification/notification.interface";
 import {
   blockedLogin,
   incorrectPassword,
@@ -27,6 +27,7 @@ import { verifyGoogleToken } from "../../../lib/utils/google.auth";
 import { inject, injectable } from "tsyringe";
 import { TOKENS } from "../../../lib/di/tokens";
 import { ICacheProvider } from "../../../pkg/cache/cache.interface";
+import { FirebaseProvider } from "../../../pkg/notification/firebase";
 
 @injectable()
 export class AuthService {
@@ -37,6 +38,8 @@ export class AuthService {
     private readonly notificationProvider: INotificationProvider,
     @inject(TOKENS.CacheProvider)
     private readonly cacheProvider: ICacheProvider,
+    @inject(TOKENS.FirebaseProvider)
+    private readonly firebaseProvider: FirebaseProvider,
   ) {}
   async register(userData: IUser) {
     const userExist = await this.userRepository.findByEmail(userData.email);
@@ -49,7 +52,7 @@ export class AuthService {
       otpCode,
       300,
     );
-    await this.notificationProvider.sendEmail(
+    await this.notificationProvider.send(
       userData.email,
       "Verification code",
       `Your verification code is ${otpCode}`,
@@ -74,7 +77,7 @@ export class AuthService {
     await this.cacheProvider.del(`register-otp:${email}`);
     return updatedUser;
   }
-  async login(email: string, password: string) {
+  async login(email: string, password: string, fcmToken?: string) {
     const incorrectPasswordCache = await this.cacheProvider.get(
       `incorrectPasswordCacheKey:${email}`,
     );
@@ -98,6 +101,14 @@ export class AuthService {
       throw incorrectPassword;
     }
     await this.cacheProvider.del(`incorrectPasswordCacheKey:${email}`);
+    if (fcmToken) {
+      await this.userRepository.update(
+        { _id: user.id },
+        { $addToSet: { fcmTokens: fcmToken } },
+        {},
+      );
+      await this.firebaseProvider.send(fcmToken, "Social-app", "Helloo again");
+    }
 
     const accessToken = generateAccessToken({
       id: user._id,
