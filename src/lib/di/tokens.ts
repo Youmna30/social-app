@@ -19,4 +19,7 @@ export const TOKENS = {
   CacheProvider: Symbol("CacheProvider"),
   S3CloudProvider: Symbol("S3CloudProvider"),
   FirebaseProvider: Symbol("FirebaseProvider"),
+  NotificationService: Symbol("NotificationService"),
+  NotificationController: Symbol("NotificationController"),
+  NotificationRepository: Symbol("NotificationRepository"),
 };

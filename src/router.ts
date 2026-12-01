@@ -4,6 +4,7 @@ import userRouter from "./app/user/user.route";
 import followRouter from "./app/follow/follow.route";
 import { postRouter } from "./app/post/post.route";
 import { commentRouter } from "./app/comment/comment.route";
+import notificationRouter from "./app/notification/notification.route";
 
 export const router = Router();
 router.use("/auth", authRouter);
@@ -11,3 +12,4 @@ router.use("/user", userRouter);
 router.use("/", followRouter);
 router.use("/post", postRouter);
 router.use("/comment", commentRouter);
+router.use("/notification", notificationRouter);

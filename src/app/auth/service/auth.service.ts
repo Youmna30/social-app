@@ -28,6 +28,8 @@ import { inject, injectable } from "tsyringe";
 import { TOKENS } from "../../../lib/di/tokens";
 import { ICacheProvider } from "../../../pkg/cache/cache.interface";
 import { FirebaseProvider } from "../../../pkg/notification/firebase";
+import { NotificationRepository } from "../../notification/repository/notification.repository";
+import { INotificationType } from "../../notification/interface/notification.interface";
 
 @injectable()
 export class AuthService {
@@ -40,6 +42,8 @@ export class AuthService {
     private readonly cacheProvider: ICacheProvider,
     @inject(TOKENS.FirebaseProvider)
     private readonly firebaseProvider: FirebaseProvider,
+    @inject(TOKENS.NotificationRepository)
+    private readonly notificationRepository: NotificationRepository,
   ) {}
   async register(userData: IUser) {
     const userExist = await this.userRepository.findByEmail(userData.email);
@@ -108,6 +112,12 @@ export class AuthService {
         {},
       );
       await this.firebaseProvider.send(fcmToken, "Social-app", "Helloo again");
+      await this.notificationRepository.create({
+        userId: user._id,
+        message: "User logged in successfully",
+        isRead: false,
+        type: INotificationType.LOGIN,
+      });
     }
 
     const accessToken = generateAccessToken({

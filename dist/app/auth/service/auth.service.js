@@ -23,16 +23,20 @@ const google_auth_1 = require("../../../lib/utils/google.auth");
 const tsyringe_1 = require("tsyringe");
 const tokens_1 = require("../../../lib/di/tokens");
 const firebase_1 = require("../../../pkg/notification/firebase");
+const notification_repository_1 = require("../../notification/repository/notification.repository");
+const notification_interface_1 = require("../../notification/interface/notification.interface");
 let AuthService = class AuthService {
     userRepository;
     notificationProvider;
     cacheProvider;
     firebaseProvider;
-    constructor(userRepository, notificationProvider, cacheProvider, firebaseProvider) {
+    notificationRepository;
+    constructor(userRepository, notificationProvider, cacheProvider, firebaseProvider, notificationRepository) {
         this.userRepository = userRepository;
         this.notificationProvider = notificationProvider;
         this.cacheProvider = cacheProvider;
         this.firebaseProvider = firebaseProvider;
+        this.notificationRepository = notificationRepository;
     }
     async register(userData) {
         const userExist = await this.userRepository.findByEmail(userData.email);
@@ -83,6 +87,12 @@ let AuthService = class AuthService {
         if (fcmToken) {
             await this.userRepository.update({ _id: user.id }, { $addToSet: { fcmTokens: fcmToken } }, {});
             await this.firebaseProvider.send(fcmToken, "Social-app", "Helloo again");
+            await this.notificationRepository.create({
+                userId: user._id,
+                message: "User logged in successfully",
+                isRead: false,
+                type: notification_interface_1.INotificationType.LOGIN,
+            });
         }
         const accessToken = (0, token_1.generateAccessToken)({
             id: user._id,
@@ -155,5 +165,6 @@ exports.AuthService = AuthService = __decorate([
     __param(1, (0, tsyringe_1.inject)(tokens_1.TOKENS.MailjetProvider)),
     __param(2, (0, tsyringe_1.inject)(tokens_1.TOKENS.CacheProvider)),
     __param(3, (0, tsyringe_1.inject)(tokens_1.TOKENS.FirebaseProvider)),
-    __metadata("design:paramtypes", [user_repository_1.UserRepository, Object, Object, firebase_1.FirebaseProvider])
+    __param(4, (0, tsyringe_1.inject)(tokens_1.TOKENS.NotificationRepository)),
+    __metadata("design:paramtypes", [user_repository_1.UserRepository, Object, Object, firebase_1.FirebaseProvider, notification_repository_1.NotificationRepository])
 ], AuthService);

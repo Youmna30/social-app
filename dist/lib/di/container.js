@@ -19,6 +19,9 @@ const comment_repository_1 = require("../../app/comment/repository/comment.repos
 const comment_service_1 = require("../../app/comment/service/comment.service");
 const comment_controller_1 = require("../../app/comment/controller/comment.controller");
 const init_3 = require("../cloud/init");
+const notification_repository_1 = require("../../app/notification/repository/notification.repository");
+const notification_service_1 = require("../../app/notification/service/notification.service");
+const notification_controller_1 = require("../../app/notification/controller/notification.controller");
 tsyringe_1.container.registerSingleton(tokens_1.TOKENS.UserService, user_service_1.UserService);
 tsyringe_1.container.registerSingleton(tokens_1.TOKENS.UserRepository, user_repository_1.UserRepository);
 tsyringe_1.container.registerSingleton(tokens_1.TOKENS.UserController, user_controller_1.UserController);
@@ -33,6 +36,9 @@ tsyringe_1.container.registerSingleton(tokens_1.TOKENS.PostRepository, post_repo
 tsyringe_1.container.registerSingleton(tokens_1.TOKENS.CommentRepository, comment_repository_1.CommentRepository);
 tsyringe_1.container.registerSingleton(tokens_1.TOKENS.CommentService, comment_service_1.CommentService);
 tsyringe_1.container.registerSingleton(tokens_1.TOKENS.CommentController, comment_controller_1.CommentController);
+tsyringe_1.container.registerSingleton(tokens_1.TOKENS.NotificationRepository, notification_repository_1.NotificationRepository);
+tsyringe_1.container.registerSingleton(tokens_1.TOKENS.NotificationService, notification_service_1.NotificationService);
+tsyringe_1.container.registerSingleton(tokens_1.TOKENS.NotificationController, notification_controller_1.NotificationController);
 tsyringe_1.container.registerInstance(tokens_1.TOKENS.CacheProvider, init_1.cacheProvider);
 tsyringe_1.container.registerInstance(tokens_1.TOKENS.MailjetProvider, init_2.mailjetProvider);
 tsyringe_1.container.registerInstance(tokens_1.TOKENS.S3CloudProvider, init_3.s3CloudProvider);
