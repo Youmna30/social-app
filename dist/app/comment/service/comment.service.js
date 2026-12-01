@@ -42,6 +42,7 @@ let CommentService = class CommentService {
         if (!post.allowComments)
             throw errors_1.noCommentAllowed;
         const createdComment = await this.commentRepository.create(commentData);
+        await this.postRepository.update({ _id: commentData.postId }, { $inc: { commentsCount: 1 } }, {});
         return createdComment;
     }
     async deleteComment(commentId, userId) {
@@ -51,6 +52,7 @@ let CommentService = class CommentService {
         if (comment.userId != userId)
             throw errors_1.unAuthorisedCommentDelete;
         await this.commentRepository.delete(commentId);
+        await this.postRepository.update({ _id: comment.postId }, { $inc: { commentsCount: -1 } }, {});
     }
     async getComment(commentId) {
         const comment = await this.commentRepository.getOne({ _id: commentId });

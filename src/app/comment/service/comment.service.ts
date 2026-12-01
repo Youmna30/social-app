@@ -36,6 +36,11 @@ export class CommentService {
     if (!post) throw noPost;
     if (!post.allowComments) throw noCommentAllowed;
     const createdComment = await this.commentRepository.create(commentData);
+    await this.postRepository.update(
+      { _id: commentData.postId },
+      { $inc: { commentsCount: 1 } },
+      {},
+    );
     return createdComment;
   }
   async deleteComment(commentId: Types.ObjectId, userId: Types.ObjectId) {
@@ -44,6 +49,11 @@ export class CommentService {
     if (comment.userId != userId) throw unAuthorisedCommentDelete;
 
     await this.commentRepository.delete(commentId);
+    await this.postRepository.update(
+      { _id: comment.postId },
+      { $inc: { commentsCount: -1 } },
+      {},
+    );
   }
   async getComment(commentId: Types.ObjectId) {
     const comment = await this.commentRepository.getOne({ _id: commentId });
