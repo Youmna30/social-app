@@ -115,9 +115,9 @@ let AuthService = class AuthService {
             throw errors_2.invalidRefreshToken;
         }
         const accessToken = (0, token_1.generateAccessToken)({
-            id: user._id,
+            id: user.id,
             email: user.email,
-            username: user.username,
+            name: user.name,
         });
         return accessToken;
     }

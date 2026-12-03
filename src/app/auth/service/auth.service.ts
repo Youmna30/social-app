@@ -142,9 +142,9 @@ export class AuthService {
       throw invalidRefreshToken;
     }
     const accessToken = generateAccessToken({
-      id: user._id,
+      id: user.id,
       email: user.email,
-      username: user.username,
+      name: user.name,
     });
     return accessToken;
   }
