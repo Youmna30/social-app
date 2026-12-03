@@ -30,3 +30,14 @@ commentRouter.post(
   authGuard,
   commentController.createComment,
 );
+commentRouter.post("/create-reply", authGuard, commentController.createReply);
+commentRouter.get(
+  "/get-replies-comment/:id",
+  authGuard,
+  commentController.getCommentWithReplies,
+);
+commentRouter.get(
+  "/get-post-comments-with-replies/:postId",
+  authGuard,
+  commentController.getPostWithCommentsWithReplies,
+);

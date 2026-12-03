@@ -3,6 +3,7 @@ import { CommentService } from "../service/comment.service";
 import { Validator } from "../../../lib/validation/validation";
 import {
   createCommentDto,
+  createReplyDto,
   updateCommentDto,
   validateCommentId,
 } from "../dto/comment.dto";
@@ -10,6 +11,7 @@ import { Types } from "mongoose";
 import { validatePostId } from "../../post/dto/post.dto";
 import { inject, injectable } from "tsyringe";
 import { TOKENS } from "../../../lib/di/tokens";
+import { IComment } from "../interface/comment.interface";
 
 @injectable()
 export class CommentController {
@@ -98,6 +100,70 @@ export class CommentController {
       res.status(200).send({
         message: "Comments are retrieved Successfully",
         comments,
+        success: true,
+      });
+    } catch (error) {
+      next(error);
+    }
+  };
+  createReply = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const body = Validator.validate(createReplyDto, req.body);
+      const commentData = { ...body, userId: req.user?.id as Types.ObjectId };
+      const reply = await this.commentService.createReply(
+        commentData as Partial<IComment>,
+        body.parentId,
+      );
+      res.status(201).send({
+        message: "Reply created Successfully",
+        reply,
+        success: true,
+      });
+    } catch (error) {
+      next(error);
+    }
+  };
+  getCommentWithReplies = async (
+    req: Request,
+    res: Response,
+    next: NextFunction,
+  ) => {
+    try {
+      const validateData = Validator.validate(validateCommentId, {
+        commentId: req.params.id,
+      });
+
+      const { comment, replies } =
+        await this.commentService.getCommentWithReplies(
+          validateData.commentId as unknown as Types.ObjectId,
+        );
+      res.status(200).send({
+        message: "Comment with replies is retrieved Successfully",
+        comment,
+        replies,
+        success: true,
+      });
+    } catch (error) {
+      next(error);
+    }
+  };
+  getPostWithCommentsWithReplies = async (
+    req: Request,
+    res: Response,
+    next: NextFunction,
+  ) => {
+    try {
+      const validateData = Validator.validate(validatePostId, {
+        postId: req.params.postId,
+      });
+
+      const commentsWithReplies =
+        await this.commentService.getPostWithCommentsWithReplies(
+          validateData.postId as unknown as Types.ObjectId,
+        );
+      res.status(200).send({
+        message: "Comments with replies are retrieved Successfully",
+        commentsWithReplies,
         success: true,
       });
     } catch (error) {

@@ -51,7 +51,17 @@ let CommentService = class CommentService {
             throw errors_1.noComment;
         if (comment.userId != userId)
             throw errors_1.unAuthorisedCommentDelete;
-        await this.commentRepository.delete(commentId);
+        //delete the comment with replies if any
+        const repliesCount = (await this.commentRepository.getAll({ parentId: commentId })).length;
+        await this.commentRepository.deleteMany({
+            $or: [{ _id: commentId }, { parentId: commentId }],
+        });
+        //decrement the commentsCount of the comment after deleting the comment and its replies
+        await this.commentRepository.update({ _id: comment.parentId }, {
+            $inc: {
+                commentsCount: comment.commentsCount - repliesCount,
+            },
+        }, {});
         await this.postRepository.update({ _id: comment.postId }, { $inc: { commentsCount: -1 } }, {});
     }
     async getComment(commentId) {
@@ -72,6 +82,60 @@ let CommentService = class CommentService {
             throw errors_1.unAuthorisedCommentUpdate;
         const updatedComment = await this.commentRepository.update({ _id: commentId }, updatedData, { returnDocument: "after" });
         return updatedComment;
+    }
+    async createReply(commentData, parentCommentId) {
+        const user = await this.userRepository.getOne({ _id: commentData.userId });
+        if (!user)
+            throw errors_2.userNotExist;
+        if (!user.isVerified)
+            throw errors_1.unVerifiedNotAllowed;
+        const parentComment = await this.commentRepository.getOne({
+            _id: parentCommentId,
+        });
+        if (!parentComment)
+            throw errors_1.noComment;
+        const post = await this.postRepository.getOne({
+            _id: parentComment.postId,
+        });
+        if (!post)
+            throw errors_3.noPost;
+        if (!post.allowComments)
+            throw errors_1.noCommentAllowed;
+        const createdReply = await this.commentRepository.create({
+            content: commentData.content,
+            userId: commentData.userId,
+            postId: parentComment.postId,
+            parentId: parentCommentId,
+        });
+        await this.commentRepository.update({ _id: parentCommentId }, { $inc: { commentsCount: 1 } }, {});
+        return createdReply;
+    }
+    async getCommentWithReplies(commentId) {
+        const comment = await this.commentRepository.getOne({ _id: commentId });
+        if (!comment)
+            throw errors_1.noComment;
+        const replies = await this.commentRepository.getAll({
+            parentId: commentId,
+        });
+        return { comment, replies };
+    }
+    async getPostWithCommentsWithReplies(postId) {
+        // 1. Fetch main comments
+        const comments = await this.commentRepository.getAll({
+            postId,
+            parentId: null,
+        });
+        // 2. Fetch replies for each main comment
+        const commentsWithReplies = await Promise.all(comments.map(async (comment) => {
+            const replies = await this.commentRepository.getAll({
+                parentId: comment._id,
+            });
+            return {
+                ...comment.toObject(),
+                replies,
+            };
+        }));
+        return commentsWithReplies;
     }
 };
 exports.CommentService = CommentService;

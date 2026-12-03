@@ -22,6 +22,9 @@ export abstract class AbstractRepository<T> {
   async delete(id: Types.ObjectId) {
     return this.model.findByIdAndDelete(id);
   }
+  async deleteMany(filter: QueryFilter<T>) {
+    return this.model.deleteMany(filter);
+  }
   async getOne(filter: QueryFilter<T>): Promise<HydratedDocument<T> | null> {
     return this.model.findOne(filter);
   }

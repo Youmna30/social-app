@@ -12,12 +12,24 @@ const commentSchema = new Schema(
       ref: "Post",
       required: true,
     },
+    parentId: {
+      type: Types.ObjectId,
+      ref: "Comment",
+    },
     content: {
       type: String,
       required: true,
       trim: true,
       minLength: 1,
       maxLength: 200,
+    },
+    commentsCount: {
+      type: Number,
+      default: 0,
+    },
+    reactionsCount: {
+      type: Number,
+      default: 0,
     },
     isDeleted: {
       type: Boolean,

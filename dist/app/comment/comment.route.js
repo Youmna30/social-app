@@ -15,3 +15,6 @@ exports.commentRouter.put("/update-comment", guard_1.authGuard, commentControlle
 exports.commentRouter.delete("/delete-comment/:id", guard_1.authGuard, commentController.deleteComment);
 exports.commentRouter.get("/get-comment-post/:postId", guard_1.authGuard, commentController.getPostComments);
 exports.commentRouter.post("/create-comment", guard_1.authGuard, commentController.createComment);
+exports.commentRouter.post("/create-reply", guard_1.authGuard, commentController.createReply);
+exports.commentRouter.get("/get-replies-comment/:id", guard_1.authGuard, commentController.getCommentWithReplies);
+exports.commentRouter.get("/get-post-comments-with-replies/:postId", guard_1.authGuard, commentController.getPostWithCommentsWithReplies);

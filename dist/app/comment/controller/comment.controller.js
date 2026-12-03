@@ -100,6 +100,54 @@ let CommentController = class CommentController {
             next(error);
         }
     };
+    createReply = async (req, res, next) => {
+        try {
+            const body = validation_1.Validator.validate(comment_dto_1.createReplyDto, req.body);
+            const commentData = { ...body, userId: req.user?.id };
+            const reply = await this.commentService.createReply(commentData, body.parentId);
+            res.status(201).send({
+                message: "Reply created Successfully",
+                reply,
+                success: true,
+            });
+        }
+        catch (error) {
+            next(error);
+        }
+    };
+    getCommentWithReplies = async (req, res, next) => {
+        try {
+            const validateData = validation_1.Validator.validate(comment_dto_1.validateCommentId, {
+                commentId: req.params.id,
+            });
+            const { comment, replies } = await this.commentService.getCommentWithReplies(validateData.commentId);
+            res.status(200).send({
+                message: "Comment with replies is retrieved Successfully",
+                comment,
+                replies,
+                success: true,
+            });
+        }
+        catch (error) {
+            next(error);
+        }
+    };
+    getPostWithCommentsWithReplies = async (req, res, next) => {
+        try {
+            const validateData = validation_1.Validator.validate(post_dto_1.validatePostId, {
+                postId: req.params.postId,
+            });
+            const commentsWithReplies = await this.commentService.getPostWithCommentsWithReplies(validateData.postId);
+            res.status(200).send({
+                message: "Comments with replies are retrieved Successfully",
+                commentsWithReplies,
+                success: true,
+            });
+        }
+        catch (error) {
+            next(error);
+        }
+    };
 };
 exports.CommentController = CommentController;
 exports.CommentController = CommentController = __decorate([
