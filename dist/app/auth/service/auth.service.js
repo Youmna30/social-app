@@ -88,7 +88,8 @@ let AuthService = class AuthService {
             await this.userRepository.update({ _id: user.id }, { $addToSet: { fcmTokens: fcmToken } }, {});
             await this.firebaseProvider.send(fcmToken, "Social-app", "Helloo again");
             await this.notificationRepository.create({
-                userId: user._id,
+                senderId: user._id,
+                targetId: user._id,
                 message: "User logged in successfully",
                 isRead: false,
                 type: notification_interface_1.INotificationType.LOGIN,

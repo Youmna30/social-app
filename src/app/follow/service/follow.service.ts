@@ -33,8 +33,9 @@ export class FollowService {
     if (!checkFollowing) throw userNotExist;
     const follow = await this.followRepository.create(data);
     await this.notificationRepository.create({
-      userId: new Types.ObjectId(data.followingId),
-      targetUserId: new Types.ObjectId(data.followerId),
+      senderId: new Types.ObjectId(data.followingId),
+      recipientId: new Types.ObjectId(data.followerId),
+      targetId: new Types.ObjectId(follow._id),
       message: `${checkFollowing.username} has followed you`,
       type: INotificationType.FOLLOW_REQUEST,
       isRead: false,
@@ -46,9 +47,10 @@ export class FollowService {
     if (!checkFollow) throw NoFollowExists;
     await this.followRepository.delete(checkFollow._id);
     const notification = await this.notificationRepository.getOne({
-      userId: new Types.ObjectId(data.followingId),
-      targetUserId: new Types.ObjectId(data.followerId),
+      senderId: new Types.ObjectId(data.followingId),
+      recipientId: new Types.ObjectId(data.followerId),
       type: INotificationType.FOLLOW_REQUEST,
+      targetId: new Types.ObjectId(checkFollow._id),
     });
     if (notification) {
       await this.notificationRepository.delete(notification._id);

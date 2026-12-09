@@ -113,7 +113,8 @@ export class AuthService {
       );
       await this.firebaseProvider.send(fcmToken, "Social-app", "Helloo again");
       await this.notificationRepository.create({
-        userId: user._id,
+        senderId: user._id,
+        targetId: user._id,
         message: "User logged in successfully",
         isRead: false,
         type: INotificationType.LOGIN,

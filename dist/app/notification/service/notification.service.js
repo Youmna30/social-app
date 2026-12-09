@@ -24,7 +24,7 @@ let NotificationService = class NotificationService {
     }
     async getUserNotifications(userId) {
         const notifications = await this.notificationRepository.getAll({
-            targetUserId: userId,
+            recipientId: userId,
         });
         await this.markAllNotificationsAsRead(userId);
         return notifications;
@@ -32,19 +32,19 @@ let NotificationService = class NotificationService {
     async markNotificationAsRead(notificationId, userId) {
         const notification = await this.notificationRepository.getOne({
             _id: notificationId,
-            targetUserId: userId,
+            recipientId: userId,
         });
         if (!notification) {
             throw errors_1.noNotificationFound;
         }
         if (notification.isRead)
             throw errors_1.notificationAlreadyRead;
-        return this.notificationRepository.update({ _id: notificationId, targetUserId: userId }, { isRead: true }, { returnDocument: "after" });
+        return this.notificationRepository.update({ _id: notificationId, recipientId: userId }, { isRead: true }, { returnDocument: "after" });
     }
     async getOneNotification(notificationId, userId) {
         const notification = await this.notificationRepository.getOne({
             _id: notificationId,
-            targetUserId: userId,
+            recipientId: userId,
         });
         if (!notification) {
             throw errors_1.noNotificationFound;
@@ -52,7 +52,7 @@ let NotificationService = class NotificationService {
         return notification;
     }
     async markAllNotificationsAsRead(userId) {
-        return this.notificationRepository.update({ targetUserId: userId, isRead: false }, { isRead: true }, {});
+        return this.notificationRepository.update({ recipientId: userId, isRead: false }, { isRead: true }, {});
     }
 };
 exports.NotificationService = NotificationService;

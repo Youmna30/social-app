@@ -6,14 +6,17 @@ import {
 
 const notificationSchema = new Schema<INotification>(
   {
-    userId: {
+    senderId: {
       type: Schema.Types.ObjectId,
       ref: "User",
       required: true,
     },
-    targetUserId: {
+    recipientId: {
       type: Schema.Types.ObjectId,
       ref: "User",
+    },
+    targetId: {
+      type: Schema.Types.ObjectId,
     },
     message: {
       type: String,

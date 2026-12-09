@@ -10,8 +10,9 @@ export enum INotificationType {
   OTHER = "other",
 }
 export interface INotification {
-  userId: Types.ObjectId;
-  targetUserId?: Types.ObjectId;
+  senderId: Types.ObjectId;
+  recipientId?: Types.ObjectId;
+  targetId?: Types.ObjectId;
   message: string;
   isRead: boolean;
   createdAt?: Date;

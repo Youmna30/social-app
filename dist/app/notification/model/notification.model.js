@@ -4,14 +4,17 @@ exports.Notification = void 0;
 const mongoose_1 = require("mongoose");
 const notification_interface_1 = require("../interface/notification.interface");
 const notificationSchema = new mongoose_1.Schema({
-    userId: {
+    senderId: {
         type: mongoose_1.Schema.Types.ObjectId,
         ref: "User",
         required: true,
     },
-    targetUserId: {
+    recipientId: {
         type: mongoose_1.Schema.Types.ObjectId,
         ref: "User",
+    },
+    targetId: {
+        type: mongoose_1.Schema.Types.ObjectId,
     },
     message: {
         type: String,

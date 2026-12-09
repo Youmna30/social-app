@@ -12,7 +12,7 @@ export class NotificationService {
   ) {}
   async getUserNotifications(userId: string) {
     const notifications = await this.notificationRepository.getAll({
-      targetUserId: userId,
+      recipientId: userId,
     });
     await this.markAllNotificationsAsRead(userId);
     return notifications;
@@ -20,14 +20,14 @@ export class NotificationService {
   async markNotificationAsRead(notificationId: string, userId: string) {
     const notification = await this.notificationRepository.getOne({
       _id: notificationId,
-      targetUserId: userId,
+      recipientId: userId,
     });
     if (!notification) {
       throw noNotificationFound;
     }
     if (notification.isRead) throw notificationAlreadyRead;
     return this.notificationRepository.update(
-      { _id: notificationId, targetUserId: userId },
+      { _id: notificationId, recipientId: userId },
       { isRead: true },
       { returnDocument: "after" },
     );
@@ -35,7 +35,7 @@ export class NotificationService {
   async getOneNotification(notificationId: string, userId: string) {
     const notification = await this.notificationRepository.getOne({
       _id: notificationId,
-      targetUserId: userId,
+      recipientId: userId,
     });
     if (!notification) {
       throw noNotificationFound;
@@ -44,7 +44,7 @@ export class NotificationService {
   }
   async markAllNotificationsAsRead(userId: string) {
     return this.notificationRepository.update(
-      { targetUserId: userId, isRead: false },
+      { recipientId: userId, isRead: false },
       { isRead: true },
       {},
     );
