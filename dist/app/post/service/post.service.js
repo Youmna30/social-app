@@ -33,6 +33,7 @@ let PostService = class PostService {
         if (!user.isVerified)
             throw errors_1.unVerifiedNotAllowed;
         const createdPost = await this.postRepository.create(postData);
+        createdPost.user = user;
         return createdPost;
     }
     async deletePost(postId, userId) {

@@ -26,6 +26,7 @@ export class PostService {
     if (!user) throw userNotExist;
     if (!user.isVerified) throw unVerifiedNotAllowed;
     const createdPost = await this.postRepository.create(postData);
+    createdPost.user = user;
     return createdPost;
   }
   async deletePost(postId: Types.ObjectId, userId: Types.ObjectId) {
