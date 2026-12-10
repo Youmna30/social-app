@@ -13,6 +13,7 @@ var __param = (this && this.__param) || function (paramIndex, decorator) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.CommentService = void 0;
+const mongoose_1 = require("mongoose");
 const comment_repository_1 = require("../repository/comment.repository");
 const user_repository_1 = require("../../user/repository/user.repository");
 const post_repository_1 = require("../../post/repository/post.repository");
@@ -21,14 +22,18 @@ const errors_2 = require("../../user/errors");
 const errors_3 = require("../../post/errors");
 const tsyringe_1 = require("tsyringe");
 const tokens_1 = require("../../../lib/di/tokens");
+const notification_repository_1 = require("../../notification/repository/notification.repository");
+const notification_interface_1 = require("../../notification/interface/notification.interface");
 let CommentService = class CommentService {
     commentRepository;
     userRepository;
     postRepository;
-    constructor(commentRepository, userRepository, postRepository) {
+    notificationRepository;
+    constructor(commentRepository, userRepository, postRepository, notificationRepository) {
         this.commentRepository = commentRepository;
         this.userRepository = userRepository;
         this.postRepository = postRepository;
+        this.notificationRepository = notificationRepository;
     }
     async createComment(commentData) {
         const user = await this.userRepository.getOne({ _id: commentData.userId });
@@ -43,6 +48,17 @@ let CommentService = class CommentService {
             throw errors_1.noCommentAllowed;
         const createdComment = await this.commentRepository.create(commentData);
         await this.postRepository.update({ _id: commentData.postId }, { $inc: { commentsCount: 1 } }, {});
+        console.log(user._id !== post.userId);
+        if (!user._id.equals(post.userId)) {
+            await this.notificationRepository.create({
+                senderId: new mongoose_1.Types.ObjectId(commentData.userId),
+                recipientId: new mongoose_1.Types.ObjectId(post.userId),
+                targetId: new mongoose_1.Types.ObjectId(createdComment._id),
+                message: `${user.username} has commented on your post`,
+                type: notification_interface_1.INotificationType.COMMENT,
+                isRead: false,
+            });
+        }
         return createdComment;
     }
     async deleteComment(commentId, userId) {
@@ -52,7 +68,11 @@ let CommentService = class CommentService {
         if (comment.userId != userId)
             throw errors_1.unAuthorisedCommentDelete;
         //delete the comment with replies if any
-        const repliesCount = (await this.commentRepository.getAll({ parentId: commentId })).length;
+        const replies = await this.commentRepository.getAll({
+            parentId: commentId,
+        });
+        const repliesCount = replies.length;
+        const replyIds = replies.map((reply) => reply._id);
         await this.commentRepository.deleteMany({
             $or: [{ _id: commentId }, { parentId: commentId }],
         });
@@ -63,6 +83,9 @@ let CommentService = class CommentService {
             },
         }, {});
         await this.postRepository.update({ _id: comment.postId }, { $inc: { commentsCount: -1 } }, {});
+        await this.notificationRepository.deleteMany({
+            targetId: { $in: [commentId, ...replyIds] },
+        });
     }
     async getComment(commentId) {
         const comment = await this.commentRepository.getOne({ _id: commentId });
@@ -108,6 +131,16 @@ let CommentService = class CommentService {
             parentId: parentCommentId,
         });
         await this.commentRepository.update({ _id: parentCommentId }, { $inc: { commentsCount: 1 } }, {});
+        if (!createdReply.userId.equals(parentComment.userId)) {
+            await this.notificationRepository.create({
+                senderId: new mongoose_1.Types.ObjectId(createdReply.userId),
+                recipientId: new mongoose_1.Types.ObjectId(parentComment.userId),
+                targetId: new mongoose_1.Types.ObjectId(createdReply._id),
+                message: `${user.username} has replied to your comment`,
+                type: notification_interface_1.INotificationType.REPLY,
+                isRead: false,
+            });
+        }
         return createdReply;
     }
     async getCommentWithReplies(commentId) {
@@ -144,5 +177,6 @@ exports.CommentService = CommentService = __decorate([
     __param(0, (0, tsyringe_1.inject)(tokens_1.TOKENS.CommentRepository)),
     __param(1, (0, tsyringe_1.inject)(tokens_1.TOKENS.UserRepository)),
     __param(2, (0, tsyringe_1.inject)(tokens_1.TOKENS.PostRepository)),
-    __metadata("design:paramtypes", [comment_repository_1.CommentRepository, user_repository_1.UserRepository, post_repository_1.PostRepository])
+    __param(3, (0, tsyringe_1.inject)(tokens_1.TOKENS.NotificationRepository)),
+    __metadata("design:paramtypes", [comment_repository_1.CommentRepository, user_repository_1.UserRepository, post_repository_1.PostRepository, notification_repository_1.NotificationRepository])
 ], CommentService);

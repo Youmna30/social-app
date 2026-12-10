@@ -16,6 +16,8 @@ import { userNotExist } from "../../user/errors";
 import { noPost } from "../../post/errors";
 import { inject, injectable } from "tsyringe";
 import { TOKENS } from "../../../lib/di/tokens";
+import { NotificationRepository } from "../../notification/repository/notification.repository";
+import { INotificationType } from "../../notification/interface/notification.interface";
 
 @injectable()
 export class CommentService {
@@ -26,6 +28,8 @@ export class CommentService {
     private readonly userRepository: UserRepository,
     @inject(TOKENS.PostRepository)
     private readonly postRepository: PostRepository,
+    @inject(TOKENS.NotificationRepository)
+    private readonly notificationRepository: NotificationRepository,
   ) {}
 
   async createComment(commentData: IComment) {
@@ -41,6 +45,18 @@ export class CommentService {
       { $inc: { commentsCount: 1 } },
       {},
     );
+    console.log(user._id !== post.userId);
+
+    if (!user._id.equals(post.userId)) {
+      await this.notificationRepository.create({
+        senderId: new Types.ObjectId(commentData.userId),
+        recipientId: new Types.ObjectId(post.userId),
+        targetId: new Types.ObjectId(createdComment._id),
+        message: `${user.username} has commented on your post`,
+        type: INotificationType.COMMENT,
+        isRead: false,
+      });
+    }
     return createdComment;
   }
   async deleteComment(commentId: Types.ObjectId, userId: Types.ObjectId) {
@@ -49,9 +65,13 @@ export class CommentService {
     if (comment.userId != userId) throw unAuthorisedCommentDelete;
 
     //delete the comment with replies if any
-    const repliesCount = (
-      await this.commentRepository.getAll({ parentId: commentId })
-    ).length;
+
+    const replies = await this.commentRepository.getAll({
+      parentId: commentId,
+    });
+    const repliesCount = replies.length;
+    const replyIds = replies.map((reply) => reply._id);
+
     await this.commentRepository.deleteMany({
       $or: [{ _id: commentId }, { parentId: commentId }],
     });
@@ -70,6 +90,9 @@ export class CommentService {
       { $inc: { commentsCount: -1 } },
       {},
     );
+    await this.notificationRepository.deleteMany({
+      targetId: { $in: [commentId, ...replyIds] },
+    });
   }
   async getComment(commentId: Types.ObjectId) {
     const comment = await this.commentRepository.getOne({ _id: commentId });
@@ -122,6 +145,16 @@ export class CommentService {
       { $inc: { commentsCount: 1 } },
       {},
     );
+    if (!createdReply.userId.equals(parentComment.userId)) {
+      await this.notificationRepository.create({
+        senderId: new Types.ObjectId(createdReply.userId),
+        recipientId: new Types.ObjectId(parentComment.userId),
+        targetId: new Types.ObjectId(createdReply._id),
+        message: `${user.username} has replied to your comment`,
+        type: INotificationType.REPLY,
+        isRead: false,
+      });
+    }
     return createdReply;
   }
   async getCommentWithReplies(commentId: Types.ObjectId) {
