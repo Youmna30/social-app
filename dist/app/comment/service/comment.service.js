@@ -143,8 +143,8 @@ let CommentService = class CommentService {
         }
         return createdReply;
     }
-    async getCommentWithReplies(commentId) {
-        const comment = await this.commentRepository.getOne({ _id: commentId });
+    async getCommentWithReplies(commentId, options) {
+        const comment = await this.commentRepository.getOne({ _id: commentId }, options);
         if (!comment)
             throw errors_1.noComment;
         const replies = await this.commentRepository.getAll({

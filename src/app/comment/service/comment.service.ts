@@ -18,6 +18,8 @@ import { inject, injectable } from "tsyringe";
 import { TOKENS } from "../../../lib/di/tokens";
 import { NotificationRepository } from "../../notification/repository/notification.repository";
 import { INotificationType } from "../../notification/interface/notification.interface";
+import { IUser } from "../../user/interface/user.interface";
+import { IPost } from "../../post/interface/post.interface";
 
 @injectable()
 export class CommentService {
@@ -157,8 +159,11 @@ export class CommentService {
     }
     return createdReply;
   }
-  async getCommentWithReplies(commentId: Types.ObjectId) {
-    const comment = await this.commentRepository.getOne({ _id: commentId });
+  async getCommentWithReplies(commentId: Types.ObjectId, options?: any) {
+    const comment = await this.commentRepository.getOne(
+      { _id: commentId },
+      options,
+    );
     if (!comment) throw noComment;
     const replies = await this.commentRepository.getAll({
       parentId: commentId,

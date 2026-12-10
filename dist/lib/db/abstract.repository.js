@@ -18,8 +18,8 @@ class AbstractRepository {
     async deleteMany(filter) {
         return this.model.deleteMany(filter);
     }
-    async getOne(filter) {
-        return this.model.findOne(filter);
+    async getOne(filter, options) {
+        return this.model.findOne(filter, {}, options);
     }
     async getAll(filter) {
         return this.model.find(filter);

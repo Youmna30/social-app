@@ -1,4 +1,6 @@
 import { Types } from "mongoose";
+import { IUser } from "../../user/interface/user.interface";
+import { IPost } from "../../post/interface/post.interface";
 
 export interface IComment {
   content: string;
