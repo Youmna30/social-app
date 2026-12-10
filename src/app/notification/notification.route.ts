@@ -10,19 +10,29 @@ const notificationController = container.resolve<NotificationController>(
 
 export const notificationRouter = Router();
 notificationRouter.get(
-  "/get-notifications",
+  "/get-notifications-with-count",
   authGuard,
-  notificationController.getUserNotifications,
+  notificationController.getUserNotificationswithCount,
+);
+notificationRouter.get(
+  "/get-notification/:notificationId",
+  authGuard,
+  notificationController.getOneNotification,
 );
 notificationRouter.put(
   "/mark-as-read/:notificationId",
   authGuard,
   notificationController.markNotificationAsRead,
 );
-notificationRouter.get(
-  "/get-notification/:notificationId",
+notificationRouter.put(
+  "/mark-all-as-read",
   authGuard,
-  notificationController.getOneNotification,
+  notificationController.markAllNotificationsAsRead,
+);
+notificationRouter.delete(
+  "/delete-notification/:notificationId",
+  authGuard,
+  notificationController.deleteNotification,
 );
 
 export default notificationRouter;

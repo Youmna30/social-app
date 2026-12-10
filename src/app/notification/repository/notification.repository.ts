@@ -7,4 +7,7 @@ export class NotificationRepository extends AbstractRepository<INotification> {
   constructor() {
     super(Notification as unknown as Model<INotification>);
   }
+  async countUnreadNotifications(userId: string): Promise<number> {
+    return Notification.countDocuments({ recipientId: userId, isRead: false });
+  }
 }

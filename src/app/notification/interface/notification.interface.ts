@@ -3,6 +3,7 @@ import { Types } from "mongoose";
 export enum INotificationType {
   LIKE = "like",
   COMMENT = "comment",
+  REPLY = "reply",
   FOLLOW_REQUEST = "followRequest",
   MESSAGE = "message",
   FOLLOW_ACCEPTED = "followAccepted",

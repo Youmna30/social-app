@@ -5,6 +5,7 @@ var INotificationType;
 (function (INotificationType) {
     INotificationType["LIKE"] = "like";
     INotificationType["COMMENT"] = "comment";
+    INotificationType["REPLY"] = "reply";
     INotificationType["FOLLOW_REQUEST"] = "followRequest";
     INotificationType["MESSAGE"] = "message";
     INotificationType["FOLLOW_ACCEPTED"] = "followAccepted";

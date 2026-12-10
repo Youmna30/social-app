@@ -10,14 +10,25 @@ export class NotificationService {
     @inject(TOKENS.NotificationRepository)
     private readonly notificationRepository: NotificationRepository,
   ) {}
-  async getUserNotifications(userId: string) {
+  async getUserNotificationsWithCount(userId: string) {
     const notifications = await this.notificationRepository.getAll({
       recipientId: userId,
     });
-    await this.markAllNotificationsAsRead(userId);
-    return notifications;
+    const unreadCount =
+      await this.notificationRepository.countUnreadNotifications(userId);
+    return { notifications, unreadCount };
   }
-  async markNotificationAsRead(notificationId: string, userId: string) {
+  async getOneNotification(notificationId: string, userId: string) {
+    const notification = await this.notificationRepository.getOne({
+      _id: notificationId,
+      recipientId: userId,
+    });
+    if (!notification) {
+      throw noNotificationFound;
+    }
+    return notification;
+  }
+  async markOneNotificationAsRead(notificationId: string, userId: string) {
     const notification = await this.notificationRepository.getOne({
       _id: notificationId,
       recipientId: userId,
@@ -32,7 +43,16 @@ export class NotificationService {
       { returnDocument: "after" },
     );
   }
-  async getOneNotification(notificationId: string, userId: string) {
+  async markAllNotificationsAsRead(userId: string) {
+    const result = await this.notificationRepository.update(
+      { recipientId: userId, isRead: false },
+      { isRead: true },
+      { returnDocument: "after" },
+    );
+    if (!result) throw noNotificationFound;
+    return result;
+  }
+  async deleteNotification(notificationId: Types.ObjectId, userId: string) {
     const notification = await this.notificationRepository.getOne({
       _id: notificationId,
       recipientId: userId,
@@ -40,13 +60,11 @@ export class NotificationService {
     if (!notification) {
       throw noNotificationFound;
     }
-    return notification;
+    return this.notificationRepository.delete(notificationId);
   }
-  async markAllNotificationsAsRead(userId: string) {
-    return this.notificationRepository.update(
-      { recipientId: userId, isRead: false },
-      { isRead: true },
-      {},
-    );
+  async deleteAllNotificationsOfTarget(targetId: Types.ObjectId) {
+    return this.notificationRepository.deleteMany({
+      targetId: targetId,
+    });
   }
 }

@@ -7,5 +7,8 @@ class NotificationRepository extends abstract_repository_1.AbstractRepository {
     constructor() {
         super(notification_model_1.Notification);
     }
+    async countUnreadNotifications(userId) {
+        return notification_model_1.Notification.countDocuments({ recipientId: userId, isRead: false });
+    }
 }
 exports.NotificationRepository = NotificationRepository;

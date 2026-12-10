@@ -22,24 +22,12 @@ let NotificationService = class NotificationService {
     constructor(notificationRepository) {
         this.notificationRepository = notificationRepository;
     }
-    async getUserNotifications(userId) {
+    async getUserNotificationsWithCount(userId) {
         const notifications = await this.notificationRepository.getAll({
             recipientId: userId,
         });
-        await this.markAllNotificationsAsRead(userId);
-        return notifications;
-    }
-    async markNotificationAsRead(notificationId, userId) {
-        const notification = await this.notificationRepository.getOne({
-            _id: notificationId,
-            recipientId: userId,
-        });
-        if (!notification) {
-            throw errors_1.noNotificationFound;
-        }
-        if (notification.isRead)
-            throw errors_1.notificationAlreadyRead;
-        return this.notificationRepository.update({ _id: notificationId, recipientId: userId }, { isRead: true }, { returnDocument: "after" });
+        const unreadCount = await this.notificationRepository.countUnreadNotifications(userId);
+        return { notifications, unreadCount };
     }
     async getOneNotification(notificationId, userId) {
         const notification = await this.notificationRepository.getOne({
@@ -51,8 +39,38 @@ let NotificationService = class NotificationService {
         }
         return notification;
     }
+    async markOneNotificationAsRead(notificationId, userId) {
+        const notification = await this.notificationRepository.getOne({
+            _id: notificationId,
+            recipientId: userId,
+        });
+        if (!notification) {
+            throw errors_1.noNotificationFound;
+        }
+        if (notification.isRead)
+            throw errors_1.notificationAlreadyRead;
+        return this.notificationRepository.update({ _id: notificationId, recipientId: userId }, { isRead: true }, { returnDocument: "after" });
+    }
     async markAllNotificationsAsRead(userId) {
-        return this.notificationRepository.update({ recipientId: userId, isRead: false }, { isRead: true }, {});
+        const result = await this.notificationRepository.update({ recipientId: userId, isRead: false }, { isRead: true }, { returnDocument: "after" });
+        if (!result)
+            throw errors_1.noNotificationFound;
+        return result;
+    }
+    async deleteNotification(notificationId, userId) {
+        const notification = await this.notificationRepository.getOne({
+            _id: notificationId,
+            recipientId: userId,
+        });
+        if (!notification) {
+            throw errors_1.noNotificationFound;
+        }
+        return this.notificationRepository.delete(notificationId);
+    }
+    async deleteAllNotificationsOfTarget(targetId) {
+        return this.notificationRepository.deleteMany({
+            targetId: targetId,
+        });
     }
 };
 exports.NotificationService = NotificationService;

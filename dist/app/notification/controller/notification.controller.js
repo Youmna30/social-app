@@ -21,29 +21,15 @@ let NotificationController = class NotificationController {
     constructor(notificationService) {
         this.notificationService = notificationService;
     }
-    getUserNotifications = async (req, res, next) => {
+    getUserNotificationswithCount = async (req, res, next) => {
         try {
             const userId = req.user?.id;
-            const notifications = await this.notificationService.getUserNotifications(userId);
+            const { notifications, unreadCount } = await this.notificationService.getUserNotificationsWithCount(userId);
             return res.status(200).send({
                 message: "Notifications retrieved successfully",
                 success: true,
                 notifications,
-            });
-        }
-        catch (error) {
-            next(error);
-        }
-    };
-    markNotificationAsRead = async (req, res, next) => {
-        try {
-            const userId = req.user?.id;
-            const notificationId = req.params.notificationId;
-            const updatedNotification = await this.notificationService.markNotificationAsRead(notificationId, userId);
-            return res.status(200).send({
-                message: "Notification marked as read successfully",
-                success: true,
-                notification: updatedNotification,
+                unreadCount,
             });
         }
         catch (error) {
@@ -59,6 +45,63 @@ let NotificationController = class NotificationController {
                 message: "Notification retrieved successfully",
                 success: true,
                 notification,
+            });
+        }
+        catch (error) {
+            next(error);
+        }
+    };
+    markNotificationAsRead = async (req, res, next) => {
+        try {
+            const userId = req.user?.id;
+            const notificationId = req.params.notificationId;
+            const updatedNotification = await this.notificationService.markOneNotificationAsRead(notificationId, userId);
+            return res.status(200).send({
+                message: "Notification marked as read successfully",
+                success: true,
+                notification: updatedNotification,
+            });
+        }
+        catch (error) {
+            next(error);
+        }
+    };
+    markAllNotificationsAsRead = async (req, res, next) => {
+        try {
+            const userId = req.user?.id;
+            const updatedNotifications = await this.notificationService.markAllNotificationsAsRead(userId);
+            return res.status(200).send({
+                message: "All notifications marked as read successfully",
+                success: true,
+                notifications: updatedNotifications,
+            });
+        }
+        catch (error) {
+            next(error);
+        }
+    };
+    deleteNotification = async (req, res, next) => {
+        try {
+            const userId = req.user?.id;
+            const notificationId = req.params
+                .notificationId;
+            await this.notificationService.deleteNotification(notificationId, userId);
+            return res.status(200).send({
+                message: "Notification deleted successfully",
+                success: true,
+            });
+        }
+        catch (error) {
+            next(error);
+        }
+    };
+    deleteAllNotificationsOfTarget = async (req, res, next) => {
+        try {
+            const targetId = req.params.targetId;
+            await this.notificationService.deleteAllNotificationsOfTarget(targetId);
+            return res.status(200).send({
+                message: "All notifications of the target deleted successfully",
+                success: true,
             });
         }
         catch (error) {
