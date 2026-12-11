@@ -10,6 +10,11 @@ const followController = container.resolve<FollowController>(
 );
 
 followRouter.post("/follow", authGuard, followController.follow);
-followRouter.post("/unfollow", authGuard, followController.unFollow);
+followRouter.post("/unfollow/:followId", authGuard, followController.unFollow);
+followRouter.post(
+  "/accept-follow/:followId",
+  authGuard,
+  followController.acceptFollow,
+);
 
 export default followRouter;

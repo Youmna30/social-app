@@ -22,31 +22,45 @@ const tokens_1 = require("../../../lib/di/tokens");
 const notification_repository_1 = require("../../notification/repository/notification.repository");
 const mongoose_1 = require("mongoose");
 const notification_interface_1 = require("../../notification/interface/notification.interface");
+const friend_list_repository_1 = require("../../friend-list/repository/friend-list.repository");
 let FollowService = class FollowService {
     followRepository;
     userRepository;
     notificationRepository;
-    constructor(followRepository, userRepository, notificationRepository) {
+    cacheProvider;
+    friendListRepository;
+    constructor(followRepository, userRepository, notificationRepository, cacheProvider, friendListRepository) {
         this.followRepository = followRepository;
         this.userRepository = userRepository;
         this.notificationRepository = notificationRepository;
+        this.cacheProvider = cacheProvider;
+        this.friendListRepository = friendListRepository;
     }
     async followUser(data) {
-        const checkFollow = await this.followRepository.getOne(data);
-        if (checkFollow)
-            throw errors_2.followExists;
+        const key = `friends:${data.followingId}`;
+        const isFriend = await this.cacheProvider.sIsMember(key, data.followerId);
+        if (isFriend)
+            throw errors_2.alreadyFriends;
         if (data.followerId === data.followingId)
             throw errors_2.noFollowYourself;
         const checkFollower = await this.userRepository.getOne({
             _id: data.followerId,
         });
+        if (!checkFollower)
+            throw errors_1.userNotExist;
         const checkFollowing = await this.userRepository.getOne({
             _id: data.followingId,
         });
-        if (!checkFollower)
-            throw errors_1.userNotExist;
         if (!checkFollowing)
             throw errors_1.userNotExist;
+        const checkFollow = await this.followRepository.getOne({
+            $or: [
+                { followerId: data.followerId, followingId: data.followingId },
+                { followingId: data.followerId, followerId: data.followingId },
+            ],
+        });
+        if (checkFollow)
+            throw errors_2.followExists;
         const follow = await this.followRepository.create(data);
         await this.notificationRepository.create({
             senderId: new mongoose_1.Types.ObjectId(data.followingId),
@@ -58,20 +72,38 @@ let FollowService = class FollowService {
         });
         return follow;
     }
-    async unfollowUser(data) {
-        const checkFollow = await this.followRepository.getOne(data);
+    async unfollowUser(userId, followId) {
+        const checkFollow = await this.followRepository.getOne({ _id: followId });
         if (!checkFollow)
             throw errors_2.NoFollowExists;
+        if (checkFollow.followerId != userId)
+            throw errors_2.notAllowedToUnfollow;
         await this.followRepository.delete(checkFollow._id);
         const notification = await this.notificationRepository.getOne({
-            senderId: new mongoose_1.Types.ObjectId(data.followingId),
-            recipientId: new mongoose_1.Types.ObjectId(data.followerId),
+            senderId: new mongoose_1.Types.ObjectId(checkFollow.followingId),
+            recipientId: new mongoose_1.Types.ObjectId(checkFollow.followerId),
             type: notification_interface_1.INotificationType.FOLLOW_REQUEST,
             targetId: new mongoose_1.Types.ObjectId(checkFollow._id),
         });
         if (notification) {
             await this.notificationRepository.delete(notification._id);
         }
+    }
+    async acceptFollow(userId, followId) {
+        const follow = await this.followRepository.getOne({ _id: followId });
+        if (!follow)
+            throw errors_2.NoFollowExists;
+        if (follow.followerId != userId)
+            throw errors_2.notAllowedToAccept;
+        await this.followRepository.delete(followId);
+        await this.friendListRepository.create({
+            userId: follow.followingId,
+            friendId: follow.followerId,
+        });
+        const key1 = `friends:${userId}`;
+        const key2 = `friends:${follow.followingId}`;
+        await this.cacheProvider.sAdd(key1, follow.followingId);
+        await this.cacheProvider.sAdd(key2, userId);
     }
 };
 exports.FollowService = FollowService;
@@ -80,5 +112,7 @@ exports.FollowService = FollowService = __decorate([
     __param(0, (0, tsyringe_1.inject)(tokens_1.TOKENS.FollowRepository)),
     __param(1, (0, tsyringe_1.inject)(tokens_1.TOKENS.UserRepository)),
     __param(2, (0, tsyringe_1.inject)(tokens_1.TOKENS.NotificationRepository)),
-    __metadata("design:paramtypes", [follow_repository_1.FollowRepository, user_repository_1.UserRepository, notification_repository_1.NotificationRepository])
+    __param(3, (0, tsyringe_1.inject)(tokens_1.TOKENS.CacheProvider)),
+    __param(4, (0, tsyringe_1.inject)(tokens_1.TOKENS.FriendListRepository)),
+    __metadata("design:paramtypes", [follow_repository_1.FollowRepository, user_repository_1.UserRepository, notification_repository_1.NotificationRepository, Object, friend_list_repository_1.FriendListRepository])
 ], FollowService);

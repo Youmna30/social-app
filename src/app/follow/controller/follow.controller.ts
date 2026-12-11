@@ -29,13 +29,25 @@ export class FollowController {
   };
   unFollow = async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const followData = Validator.validate(followDto, req.body);
-      await this.followService.unfollowUser({
-        ...followData,
-        followingId: req.user?.id,
-      });
+      const userId = req.user?.id;
+      const { followId } = req.params;
+      await this.followService.unfollowUser(userId, followId as string);
+
       return res.status(201).json({
         message: "Unfollow done successfully",
+        success: true,
+      });
+    } catch (error) {
+      next(error);
+    }
+  };
+  acceptFollow = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const userId = req.user?.id;
+      const { followId } = req.params;
+      await this.followService.acceptFollow(userId, followId as string);
+      return res.status(201).json({
+        message: "Follow accepted successfully",
         success: true,
       });
     } catch (error) {

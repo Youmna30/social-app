@@ -20,6 +20,7 @@ import { s3CloudProvider } from "../cloud/init";
 import { NotificationRepository } from "../../app/notification/repository/notification.repository";
 import { NotificationService } from "../../app/notification/service/notification.service";
 import { NotificationController } from "../../app/notification/controller/notification.controller";
+import { FriendListRepository } from "../../app/friend-list/repository/friend-list.repository";
 
 container.registerSingleton<UserService>(TOKENS.UserService, UserService);
 container.registerSingleton<UserRepository>(
@@ -76,6 +77,7 @@ container.registerSingleton(
   TOKENS.NotificationController,
   NotificationController,
 );
+container.registerSingleton(TOKENS.FriendListRepository, FriendListRepository);
 
 container.registerInstance(TOKENS.CacheProvider, cacheProvider);
 container.registerInstance(TOKENS.MailjetProvider, mailjetProvider);

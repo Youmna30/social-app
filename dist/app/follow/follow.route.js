@@ -10,5 +10,6 @@ const tokens_1 = require("../../lib/di/tokens");
 const followRouter = (0, express_1.Router)();
 const followController = container_1.default.resolve(tokens_1.TOKENS.FollowController);
 followRouter.post("/follow", guard_1.authGuard, followController.follow);
-followRouter.post("/unfollow", guard_1.authGuard, followController.unFollow);
+followRouter.post("/unfollow/:followId", guard_1.authGuard, followController.unFollow);
+followRouter.post("/accept-follow/:followId", guard_1.authGuard, followController.acceptFollow);
 exports.default = followRouter;

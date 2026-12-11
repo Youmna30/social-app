@@ -22,4 +22,5 @@ export const TOKENS = {
   NotificationService: Symbol("NotificationService"),
   NotificationController: Symbol("NotificationController"),
   NotificationRepository: Symbol("NotificationRepository"),
+  FriendListRepository: Symbol("FriendListRepository"),
 };
