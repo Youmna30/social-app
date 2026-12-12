@@ -13,6 +13,20 @@ export function authGuard(req: Request, res: Response, next: NextFunction) {
     next(error);
   }
 }
+export function authGuardHeader(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) {
+  try {
+    const token = req.headers.authorization?.split(" ")[1];
+    if (!token) throw noToken;
+    req.user = jwt.verify(token, env.jwt.secretAccessKey) as JwtPayload;
+    next();
+  } catch (error) {
+    next(error);
+  }
+}
 
 export const graphQLAuthGuard = (context: any) => {
   try {

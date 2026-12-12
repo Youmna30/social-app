@@ -105,7 +105,7 @@ let AuthService = class AuthService {
             email: user.email,
             name: user.username,
         });
-        return { accessToken, refreshToken };
+        return { accessToken, refreshToken, user };
     }
     async refreshToken(refreshToken) {
         if (!refreshToken) {

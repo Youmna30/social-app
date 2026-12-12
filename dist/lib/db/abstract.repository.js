@@ -21,8 +21,8 @@ class AbstractRepository {
     async getOne(filter, options) {
         return this.model.findOne(filter, {}, options);
     }
-    async getAll(filter) {
-        return this.model.find(filter);
+    async getAll(filter, options) {
+        return this.model.find(filter, {}, options);
     }
 }
 exports.AbstractRepository = AbstractRepository;

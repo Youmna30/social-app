@@ -21,6 +21,14 @@ import { NotificationRepository } from "../../app/notification/repository/notifi
 import { NotificationService } from "../../app/notification/service/notification.service";
 import { NotificationController } from "../../app/notification/controller/notification.controller";
 import { FriendListRepository } from "../../app/friend-list/repository/friend-list.repository";
+import { GroupRepository } from "../../app/group/repository/group.repository";
+import { MessageRepository } from "../../app/message/repository/message.repository";
+import { GroupController } from "../../app/group/controller/group.controller";
+import { GroupService } from "../../app/group/service/group.service";
+import { FriendListService } from "../../app/friend-list/service/friend-list.service";
+import { FriendListController } from "../../app/friend-list/controller/friend-list.controller";
+import { MessageService } from "../../app/message/service/message.service";
+import { MessageController } from "../../app/message/controller/message.controller";
 
 container.registerSingleton<UserService>(TOKENS.UserService, UserService);
 container.registerSingleton<UserRepository>(
@@ -78,6 +86,16 @@ container.registerSingleton(
   NotificationController,
 );
 container.registerSingleton(TOKENS.FriendListRepository, FriendListRepository);
+container.registerSingleton(TOKENS.FriendListService, FriendListService);
+container.registerSingleton(TOKENS.FriendListController, FriendListController);
+
+container.registerSingleton(TOKENS.GroupRepository, GroupRepository);
+container.registerSingleton(TOKENS.GroupController, GroupController);
+container.registerSingleton(TOKENS.GroupService, GroupService);
+
+container.registerSingleton(TOKENS.MessageRepository, MessageRepository);
+container.registerSingleton(TOKENS.MessageService, MessageService);
+container.registerSingleton(TOKENS.MessageController, MessageController);
 
 container.registerInstance(TOKENS.CacheProvider, cacheProvider);
 container.registerInstance(TOKENS.MailjetProvider, mailjetProvider);

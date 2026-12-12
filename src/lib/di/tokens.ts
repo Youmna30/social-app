@@ -23,4 +23,12 @@ export const TOKENS = {
   NotificationController: Symbol("NotificationController"),
   NotificationRepository: Symbol("NotificationRepository"),
   FriendListRepository: Symbol("FriendListRepository"),
+  FriendListController: Symbol("FriendListController"),
+  FriendListService: Symbol("FriendListService"),
+  GroupRepository: Symbol("GroupRepository"),
+  GroupService: Symbol("GroupService"),
+  GroupController: Symbol("GroupController"),
+  MessageService: Symbol("MessageService"),
+  MessageController: Symbol("MessageController"),
+  MessageRepository: Symbol("MessageRepository"),
 };

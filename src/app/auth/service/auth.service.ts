@@ -132,7 +132,7 @@ export class AuthService {
       name: user.username,
     });
 
-    return { accessToken, refreshToken };
+    return { accessToken, refreshToken, user };
   }
   async refreshToken(refreshToken: string) {
     if (!refreshToken) {

@@ -31,7 +31,7 @@ export abstract class AbstractRepository<T> {
   ): Promise<HydratedDocument<T> | null> {
     return this.model.findOne(filter, {}, options);
   }
-  async getAll(filter: QueryFilter<T>) {
-    return this.model.find(filter);
+  async getAll(filter: QueryFilter<T>, options?: QueryOptions<T>) {
+    return this.model.find(filter, {}, options);
   }
 }
